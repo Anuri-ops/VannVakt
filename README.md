@@ -117,3 +117,8 @@ The app runs fully without an API key. The agentic chat layer is disabled if no 
 
 **Anuri Nwagbara** — Subsurface & Data Engineer  
 [LinkedIn](https://linkedin.com/in/anuri-nwagbara) · [GitHub](https://github.com/Anuri-ops)
+
+## License
+
+© Anuri Nwagbara. All rights reserved.
+
