@@ -45,39 +45,6 @@ The app auto-detects which mode to use based on data density.
 
 ---
 
-## Breakthrough Detection Logic
-
-### Historical (Volve)
-
-**Sudden breakthrough** — all three must be true:
-- Water cut rises ≥ 10% in one month
-- Water cut already above 20%
-- Oil production declining
-
-**Sustained breakthrough:**
-- 3-month rolling average water cut ≥ 30%
-
-![Oil vs Water Cut](volve%20figs/vannvakt_oil_vs_wc.png)
-
-
-Thresholds are defined in `BREAKTHROUGH_CONFIG` and separated from logic for independent review.
-
-![Oil vs Water Cut](volve%20figs/vannvakt_watercut.png)
-
-### Live Snapshot (Florida)
-
-**Sustained flag:** water cut ≥ 80%
-
-**Dual-signal flag** — all three must be true:
-- Water cut rose ≥ 1% month-on-month
-- Water cut already above 70%
-- Daily oil rate declining
-
-  
-![VannVakt Livesnapshot](volve%20figs/vannvakt_livesnapshot.png)
-
----
-
 ## Dashboard
 
 ![VannVakt Diagnostic](volve%20figs/vannvakt_diagnostic.png)
