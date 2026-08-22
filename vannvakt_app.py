@@ -317,9 +317,7 @@ PURPLE   = "#b39ddb"
 # ─────────────────────────────
 # breakthrough config
 # ─────────────────────────────
-# Thresholds separated from code so they can be reviewed independently.
-# Historical: derived from Volve data — natural WC variation < 8%/month
-# Live: adjusted for Florida field maturity (avg WC > 90%)
+# Detection thresholds. Values are proprietary.
 BREAKTHROUGH_CONFIG = {
     "historical": {
         "wc_jump":    0.10,
@@ -776,9 +774,6 @@ def tool_data_quality(df, mode, shutin=None):
         lines.append("Water cut is ratio-based — reliable for all wells.")
     else:
         lines.append("298 clean monthly records across 6 producer wells.")
-        cfg = BREAKTHROUGH_CONFIG["historical"]
-        lines.append(f"Sudden threshold: WC jump >= {cfg['wc_jump']*100:.0f}%/month")
-        lines.append(f"Sustained threshold: rolling avg >= {cfg['rolling_wc']*100:.0f}%")
     return "\n".join(lines)
 
 def tool_field_summary(df, mode, shutin=None):
@@ -804,7 +799,7 @@ TOOLS = [
      "description":"List wells with high water cut or breakthrough flags",
      "input_schema":{"type":"object","properties":{}}},
     {"name":"data_quality",
-     "description":"Get data quality report — exclusions, normalisations, threshold values",
+     "description":"Get data quality report — exclusions and normalisations",
      "input_schema":{"type":"object","properties":{}}},
     {"name":"field_summary",
      "description":"Field-wide overview — active wells, average water cut, critical count",
@@ -918,53 +913,25 @@ with st.sidebar:
 # ─────────────────────────────
 if mode == "historical":
     st.markdown('<span class="mode-badge mode-historical">HISTORICAL ANALYSIS MODE — Volve NCS 2007–2016</span>', unsafe_allow_html=True)
-    st.markdown('<div class="mode-note">Complete 9-year dataset. Multi-signal analysis: water cut trend, oil decline, GOR, field baseline deviation, and linear forecast. Thresholds defined in BREAKTHROUGH_CONFIG.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="mode-note">Complete 9-year dataset. Multi-signal analysis: water cut trend, oil decline, GOR, field baseline deviation, and linear forecast.</div>', unsafe_allow_html=True)
 else:
     st.markdown('<span class="mode-badge mode-live">LIVE SNAPSHOT MODE — Florida DEP Jan–Feb 2026</span>', unsafe_allow_html=True)
     st.markdown('<div class="mode-note">Two months of data only (Jan–Feb 2026). Showing current state, field comparison, and month-on-month change. Trend analysis not applicable with 2 data points. Volumes shown as daily rates (bbl/day).</div>', unsafe_allow_html=True)
 
 # engineering logic expander
 with st.expander("Engineering logic — how breakthrough is detected"):
-    if mode == "historical":
-        cfg = BREAKTHROUGH_CONFIG["historical"]
-        st.markdown(f"""
-**Sudden breakthrough** — all three must be true:
-- Water cut rises ≥ {cfg['wc_jump']*100:.0f}% in one month
-- Water cut is already above {cfg['wc_floor']*100:.0f}%
-- Oil production is declining
-
-**Sustained breakthrough:**
-- 3-month rolling average water cut ≥ {cfg['rolling_wc']*100:.0f}%
-
-**Why these thresholds?**
-Natural month-to-month variation in stable Volve wells is below 8%.
-A {cfg['wc_jump']*100:.0f}% jump flags a real change, not noise.
+    st.markdown("""
+**Multi-signal detection.** Wells are screened on water-cut behaviour,
+oil decline, gas-oil ratio, and deviation from field baseline.
 
 **Secondary signals:**
 GOR rising = reservoir pressure dropping.
 Field baseline deviation = well performing worse than field average.
 Linear forecast = direction of travel over next 6 months.
+
+Detection criteria and thresholds are proprietary and not published.
 """)
-    else:
-        cfg = BREAKTHROUGH_CONFIG["live"]
-        st.markdown(f"""
-**Live snapshot mode — two months of data only (Jan–Feb 2026).**
 
-**Sustained flag:** current water cut ≥ {cfg['high_wc']*100:.0f}%
-
-**Dual-signal flag** — all three must be true:
-- Water cut rose ≥ {cfg['wc_jump']*100:.0f}% month-on-month
-- Water cut is already above {cfg['wc_floor']*100:.0f}%
-- Daily oil rate is declining
-
-**Why different from Volve?**
-Florida wells are in late field life — average water cut above 90%.
-A 10% change is essentially impossible at that level.
-{cfg['wc_jump']*100:.0f}% month-on-month is meaningful at high water cut.
-
-**Volumes** — shown as daily rates (bbl/day = monthly total ÷ DaysOn).
-Water cut is ratio-based — not affected by operating days.
-""")
 
 # data quality banners
 well_df = df[df["Wellbore name"]==selected].sort_values("Date")
