@@ -115,7 +115,8 @@ The app runs fully without an API key. The agentic chat layer is disabled if no 
 
 ## Author
 
-**Anuri Nwagbara** — Geological Engineer  
+**Anuri Nwagbara** 
+Geological Engineer  
 [LinkedIn](https://linkedin.com/in/anuri-nwagbara) · [GitHub](https://github.com/Anuri-ops)
 
 ## License
