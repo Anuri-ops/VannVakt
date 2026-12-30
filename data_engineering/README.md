@@ -30,7 +30,7 @@ display(field_monthly(valid))
 ```
 ## Validation record — 30 December 2026
 
-The project owner executed all notebook cells in Databricks Free Edition on serverless compute using the repository CSV in a Unity Catalog managed volume. The supplied screenshots show the following results:
+All notebook cells were executed in Databricks Free Edition on serverless compute using the repository CSV in a Unity Catalog managed volume. The supplied screenshots show the following results:
 
 | Check | Result |
 | --- | ---: |
