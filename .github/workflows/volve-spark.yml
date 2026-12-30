@@ -1,0 +1,31 @@
+name: Volve Spark pipeline
+on:
+  push:
+    paths:
+      - 'data_engineering/**'
+      - 'cleaned_vannvakt_data.csv'
+      - '.github/workflows/volve-spark.yml'
+  pull_request:
+    paths:
+      - 'data_engineering/**'
+      - 'cleaned_vannvakt_data.csv'
+      - '.github/workflows/volve-spark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  spark-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: python -m pip install pyspark==3.5.5
+      - run: python -m unittest discover -s data_engineering -p 'test_*.py' -v
+      - run: python -m data_engineering.volve_pipeline --output /tmp/volve-spark-output
